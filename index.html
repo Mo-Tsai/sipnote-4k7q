@@ -561,6 +561,10 @@ textarea.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;
 .exrv.miss{border-left:3px solid var(--danger)}
 .exdlg{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(26,15,18,.45)}
 .exdlg .sec{width:min(420px,100%);box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.exkv{grid-template-columns:minmax(0,1fr)}
+.exkv dt{font-size:.9rem;color:var(--wine-tx);padding-top:6px}
+.exkv dd{line-height:1.65}
+#exNoteJump .chip{min-height:44px}
 </style>
 </head>
 <body>
@@ -4464,6 +4468,8 @@ function viewExam(app, sub) {
   if (!EXR) { const v = exLoad(); if (v.last && EXAM_DATA.sets[v.last.s]) EXR = v.last; }
   if (sub === 'run') return EXQ ? viewExamRun(app) : go('/exam');
   if (sub === 'result') return EXR ? viewExamResult(app) : go('/exam');
+  app.append(h('div', { class: 'subtabs', role: 'tablist' }, [['notes', '課綱重點'], ['', '模考題']].map(([k, l]) => h('button', { type: 'button', role: 'tab', class: (sub || '') === k ? 'on' : '', onclick: () => go(k ? '/exam/' + k : '/exam') }, l))));
+  if (sub === 'notes') { app.append(h('div', { class: 'refhd' }, art('cork', 44), h('div', { class: 'tx' }, h('b', null, '課綱重點'), h('span', { class: 'small muted' }, 'WSET Level 2 逐章重點，考前掃一遍')))); return viewExamNotes(app); }
   app.append(h('div', { class: 'refhd' }, art('seal', 44), h('div', { class: 'tx' }, h('b', null, '模考'), h('span', { class: 'small muted' }, 'WSET Level 2：50 題單選、60 分鐘、閉卷'))));
   const st = h('div', { class: 'stack', id: 'exHome' });
   st.append(h('div', { class: 'note info' }, '及格 55%（答對 28 題）、Merit 70%（35 題）、Distinction 85%（43 題）。考試中不會即時告訴你對錯，交卷後才看分數與解析。'));
@@ -4555,6 +4561,128 @@ function viewExamResult(app) {
   st.append(h('div', { class: 'btnrow' }, h('button', { type: 'button', class: 'btn primary', id: 'exAgain', onclick: () => exStart(EXR.s, EXR.timed) }, '再考一次這套'), h('button', { type: 'button', class: 'btn', onclick: () => go('/exam') }, '回模考')));
   app.append(st); drawList();
 }
+/*EXNOTES_START*/
+/* 第十二輪：課綱重點（依 WSET L2 公開課綱整理，非課本原文） */
+const EX_NOTES = [
+ ['易混淆重點', [
+  ['Pouilly-Fumé／Pouilly-Fuissé', 'Fumé 是 Loire 的 Sauvignon Blanc；Fuissé 是 Burgundy Mâconnais 的 Chardonnay。'],
+  ['Fumé Blanc', '加州名稱，其實是過桶的 Sauvignon Blanc。'],
+  ['Bordeaux 左岸／右岸', '左岸 Médoc、Pauillac、Margaux 礫石土，Cabernet 為主；右岸 Saint-Émilion、Pomerol 黏土，Merlot 為主。'],
+  ['Pinot Gris／Pinot Grigio', '同品種。Alsace 叫 Gris 較飽滿；義大利叫 Grigio 清淡。'],
+  ['Syrah／Shiraz', '同品種。北 Rhône 胡椒味、酒體中等；Barossa 熟果、酒精高。'],
+  ['Grenache／Garnacha', '同品種，法國／西班牙叫法。'],
+  ['Zinfandel／Primitivo', '同品種，加州／義大利南部。'],
+  ['Chianti／Barolo', 'Chianti、Brunello 是 Sangiovese（Toscana）；Barolo、Barbaresco 是 Nebbiolo（Piemonte）。'],
+  ['Carmenère／Malbec', '智利 Carmenère 帶青椒；阿根廷 Mendoza Malbec 黑李子。'],
+  ['Sherry／Port 加烈時間', 'Sherry 發酵完才加烈，基酒乾型；Port 發酵中途加烈，保留糖分所以甜。'],
+  ['Fino／Oloroso', 'Fino 在 flor 下、淡色乾爽；Oloroso 氧化、深色堅果。'],
+  ['Tawny／Ruby／Vintage Port', 'Tawny 長桶陳氧化、堅果；Ruby 短桶陳、紅果；Vintage 好年份、瓶中陳年、有沉澱。'],
+  ['Champagne／Prosecco', 'Champagne 瓶中二次發酵、麵包味；Prosecco 槽中二次發酵、新鮮果香。'],
+  ['Brut／Extra Dry', 'Extra Dry 比 Brut 甜。'],
+  ['二類／三類香氣', '二類來自釀造（MLF 奶油、酒渣麵包、橡木香草）；三類來自陳年（氧化的堅果太妃糖、瓶陳的蘑菇皮革蜂蜜）。'],
+  ['發酵溫度／侍酒溫度', '發酵：白 12–22°C、紅 20–32°C。侍酒：白、粉紅、氣泡冰著喝；紅酒 15–18°C，輕盈紅酒約 13°C。保存：10–15°C 穩定。'],
+  ['乳酸轉換／泡渣', 'MLF 是降酸、出奶油味；泡渣是酵母沉澱帶麵包餅乾味。兩者都是二類香氣。'],
+  ['Classico／Riserva', 'Classico 是地點（核心產區）；Riserva 是時間（陳年較久）。'],
+  ['Crianza／Reserva／Gran Reserva', '2 年／3 年／5 年，桶中至少 1／1／2 年。'],
+  ['甜點搭配', '酒一定要比食物甜，否則酒會變酸變苦。']]],
+ ['1. 系統化品鑑 SAT', [
+  ['外觀', '清澈度；顏色深淺 淡／中／深；白酒 檸檬→金→琥珀，粉紅 粉紅→鮭魚→橘，紅酒 紫→寶石紅→石榴紅→黃褐。顏色越淺黃褐，通常越老。'],
+  ['香氣', '純淨度；濃度 淡／中／濃；特徵分三類。'],
+  ['一類香氣', '來自葡萄與酒精發酵：花、綠色水果、柑橘、核果、熱帶水果、紅色／黑色水果、草本、香料。'],
+  ['二類香氣', '來自發酵後的釀造：酒渣 lees（麵包、餅乾）、乳酸轉換 MLF（奶油）、橡木 oak（香草、烤麵包、煙燻、丁香、椰子）。'],
+  ['三類香氣', '來自陳年：氧化（杏仁、太妃糖、焦糖）、瓶中陳年（蘑菇、土壤、皮革、蜂蜜、汽油 petrol、果乾）。'],
+  ['口感', '甜度 dry／off-dry／medium／sweet；酸度、單寧、酒精 低／中／高；酒體 輕／中／飽滿；風味濃度；餘韻 短／中／長。'],
+  ['結論', '品質：有缺陷、差、可接受、好、很好、極好。判斷看 BLIC：平衡 Balance、餘韻 Length、濃度 Intensity、複雜度 Complexity。']]],
+ ['2. 種植與氣候', [
+  ['葡萄生長', '需要陽光、熱、水、二氧化碳、養分。年度：冬眠→萌芽→開花→結果→轉色 véraison→成熟→採收。'],
+  ['成熟時', '糖分升、酸度降，顏色變深，單寧變熟，風味從綠色走向成熟水果。'],
+  ['涼爽氣候', '酸度高、糖分低→酒精低、酒體輕；綠色水果、柑橘、紅色水果。'],
+  ['溫暖氣候', '酸度低、酒精高、酒體飽滿；熱帶水果、黑色水果。'],
+  ['大陸型 vs 海洋型', '大陸型冬冷夏熱、季節溫差大、夏季短；海洋型溫差小、雨多。'],
+  ['影響氣候的因素', '緯度、海拔（越高越涼）、海流、霧、湖河、坡向日照。'],
+  ['風險', '霜害、冰雹、乾旱、病蟲害、黴菌（灰黴）。貴腐 noble rot（Botrytis）是好的黴菌，用來做甜酒。'],
+  ['採收', '人工可挑選、整串採；機器快、便宜、可夜採。'],
+  ['風土 terroir', '一個地方的氣候、土壤、地形、坡向加起來對酒的影響。土壤管排水與保熱：排水好的礫石土（Médoc）讓 Cabernet 根扎深、溫度高；黏土保水較涼（Pomerol 適合 Merlot）。斜坡向陽日照多、排水好、冷空氣不積留。'],
+  ['年份差異', '同產區每年天氣不同，涼爽產區年份差異比較大。']]],
+ ['3. 釀造', [
+  ['酒精發酵', '酵母把糖轉成酒精和二氧化碳。'],
+  ['白酒', '先壓榨去皮再發酵，低溫 15–20°C 保留果香，多用不鏽鋼。'],
+  ['紅酒', '連皮一起發酵 20–32°C，萃取顏色與單寧；發酵後壓榨。'],
+  ['發酵溫度', '白酒、粉紅酒低溫 12–22°C，保留新鮮果香與花香；紅酒較高溫 20–32°C，幫助萃取顏色和單寧。溫度太低發酵會停，太高會失去果香甚至殺死酵母。'],
+  ['粉紅酒', '黑葡萄短暫浸皮幾小時到兩三天，顏色夠了就把汁和皮分開，再像白酒一樣低溫發酵。直接壓榨 direct press：黑葡萄直接榨汁，顏色最淡。放血法 saignée：紅酒發酵初期放出一部分淡色汁做粉紅酒。調配法：白酒加少量紅酒，歐盟多數產區不准，Champagne 粉紅例外。'],
+  ['容器', '不鏽鋼保留純淨果香；新的小橡木桶帶香草、烤麵包、煙燻；舊桶或大桶只帶微氧化、讓酒變柔順。'],
+  ['乳酸轉換 MLF', '乳酸菌把尖銳的蘋果酸轉成柔和的乳酸，酸度降低、口感變圓，帶奶油味。幾乎所有紅酒都做；白酒看風格，Chardonnay 常做，Riesling、Sauvignon Blanc 通常不做以保留高酸。'],
+  ['泡渣 lees contact', '發酵完死掉的酵母沉澱叫酒渣，讓酒和酒渣一起陳放（攪桶 bâtonnage 是把酒渣攪起來），帶麵包、餅乾味，增加酒體和口感。Muscadet 標 sur lie；氣泡酒的麵包味也來自這裡。'],
+  ['氧化', '控制下的接觸氧氣：舊橡木桶微氧化讓單寧變柔；Tawny Port、Oloroso 刻意氧化，出堅果、太妃糖、焦糖味。不該有的氧化是缺陷：白酒變深黃褐、紅酒轉棕，果味消失。'],
+  ['熟成', '裝瓶前在桶或槽陳放；大部分酒適合年輕喝，只有少數高品質酒值得陳年。'],
+  ['瓶中陳年', '裝瓶後在缺氧環境慢慢變化：一類果香變淡、出現三類香氣（紅酒：蘑菇、土壤、皮革、果乾；白酒：蜂蜜、堅果、Riesling 的汽油味）。紅酒單寧變柔、顏色變淡偏磚紅並產生沉澱；白酒顏色變深。適合陳年的酒要有足夠的酸、單寧、風味濃度。']]],
+ ['4. 主要白葡萄', [
+  ['Chardonnay', '中性品種，風格看產區與釀法。Chablis 涼爽、高酸、青蘋果檸檬、少用桶；Côte de Beaune（Meursault、Puligny-Montrachet）較飽滿、常過桶；Mâconnais（Pouilly-Fuissé）。新世界溫暖產區：加州、澳洲、智利 Casablanca，熱帶水果加香草奶油。'],
+  ['Sauvignon Blanc', '高酸、芳香，青草、接骨木花、醋栗、百香果，多用不鏽鋼。Loire：Sancerre、Pouilly-Fumé；Bordeaux 和 Sémillon 混調（Pessac-Léognan、Graves，常過桶）；紐西蘭 Marlborough 香氣最濃；加州 Fumé Blanc 是過桶的 Sauvignon Blanc。'],
+  ['Riesling', '高酸、芳香、不過新桶。年輕：青蘋果、檸檬、花；陳年：汽油、蜂蜜。德國 Mosel 輕、酒精低、常微甜；Rheingau、Pfalz 較飽滿較乾；Alsace 乾型、酒體飽滿；澳洲 Clare Valley、Eden Valley 乾型、萊姆。可做乾到很甜。'],
+  ['Sémillon', 'Bordeaux 和 Sauvignon Blanc 混調；Sauternes 貴腐甜酒；澳洲 Hunter Valley 年輕清淡低酒精，陳年出烤麵包、堅果、蜂蜜。'],
+  ['Chenin Blanc', 'Loire Vouvray：乾、微甜、甜、氣泡都有，高酸；南非大量種植。'],
+  ['Pinot Grigio／Gris', '同一品種。義大利 Pinot Grigio 清淡、中性、高酸；Alsace Pinot Gris 飽滿、熱帶水果、香料，可能微甜。'],
+  ['其他白葡萄', 'Gewurztraminer（Alsace，荔枝、玫瑰，低酸）；Viognier（北 Rhône Condrieu，杏桃、水蜜桃）；Albariño（西班牙 Rías Baixas，高酸）；Grüner Veltliner（奧地利，白胡椒）；Torrontés（阿根廷，花香）；Furmint（匈牙利 Tokaji）；Muscat（葡萄味、花香，Asti）。']]],
+ ['5. 主要紅葡萄', [
+  ['Cabernet Sauvignon', '厚皮、深色、高單寧、高酸、黑醋栗；不熟時有青椒、薄荷味。需要溫暖才熟。Bordeaux 左岸 Médoc（Pauillac、Margaux）以它為主混 Merlot；Napa Valley、澳洲 Coonawarra、Margaret River、智利 Maipo、南非 Stellenbosch。'],
+  ['Merlot', '單寧較柔、果味豐滿，李子、紅莓。Bordeaux 右岸 Saint-Émilion、Pomerol 為主；智利、加州。'],
+  ['Pinot Noir', '薄皮、色淺、低單寧、高酸，紅櫻桃、覆盆子；陳年出蘑菇、土壤。需要涼爽。Burgundy：Côte de Nuits（Gevrey-Chambertin、Vosne-Romanée）、Côte de Beaune（Pommard、Volnay）；紐西蘭 Central Otago、Marlborough；加州 Carneros、Sonoma；Oregon；智利。也用於 Champagne。'],
+  ['Syrah／Shiraz', '黑莓、黑胡椒。北 Rhône：Hermitage、Crozes-Hermitage、Côte-Rôtie，胡椒明顯、酒體中等；澳洲 Barossa Valley Shiraz 濃郁、成熟、酒精高，常和 Cabernet 混。'],
+  ['Grenache／Garnacha', '紅色水果、糖高、酒精高、顏色淺，常調配。南 Rhône Châteauneuf-du-Pape、Côtes du Rhône；西班牙 Priorat、Rioja；也做粉紅酒。'],
+  ['Tempranillo', '草莓、紅色水果，常用美國橡木（香草、椰子）。Rioja、Ribera del Duero。'],
+  ['Sangiovese', '高酸、高單寧、紅櫻桃、草本。Chianti、Chianti Classico、Brunello di Montalcino。'],
+  ['Nebbiolo', '顏色淺，但高單寧高酸，玫瑰、焦油，耐陳。Piemonte：Barolo、Barbaresco。'],
+  ['其他紅葡萄', 'Malbec（阿根廷 Mendoza，黑李子；法國 Cahors）；Carmenère（智利，青椒草本）；Zinfandel＝Primitivo（加州、義大利南部，果醬感、酒精高）；Pinotage（南非，Pinot Noir × Cinsault）；Gamay（Beaujolais，輕盈紅果，可能香蕉味）；Corvina（Valpolicella、Amarone 用風乾葡萄）。']]],
+ ['6. 氣泡酒', [
+  ['傳統法 Traditional method', '瓶中二次發酵，和酒渣長時間接觸→麵包、餅乾、烘烤味。Champagne（Chardonnay、Pinot Noir、Pinot Meunier）、西班牙 Cava、法國 Crémant。'],
+  ['槽中法 Tank method', '大槽二次發酵，保留新鮮果香。Prosecco（Glera）。'],
+  ['Asti', 'Muscat，甜、低酒精、葡萄味重。'],
+  ['甜度標示（乾→甜）', 'Brut Nature、Extra Brut、Brut、Extra Dry、Sec、Demi-Sec、Doux。Extra Dry 比 Brut 甜。'],
+  ['開瓶', '冰透、瓶身斜 45 度、壓住軟木塞轉瓶身，不要讓塞子彈出。']]],
+ ['7. 甜酒', [
+  ['怎麼做出甜', '濃縮葡萄糖分：貴腐 noble rot、晚摘 late harvest、冰酒 Eiswein／Icewine（葡萄在藤上結凍）、風乾葡萄；或中止發酵；德國也會加未發酵的甜葡萄汁。'],
+  ['Sauternes', 'Bordeaux 貴腐甜酒，Sémillon 為主加 Sauvignon Blanc，常過桶，杏桃、蜂蜜、柑橘醬。'],
+  ['Tokaji', '匈牙利，Furmint，貴腐甜酒，高酸。'],
+  ['德國甜酒', 'Beerenauslese、Trockenbeerenauslese（貴腐）、Eiswein。']]],
+ ['8. 加烈酒', [
+  ['Sherry', '西班牙 Jerez，Palomino。發酵完再加烈，所以基酒是乾的。'],
+  ['Fino／Manzanilla', '在酒花 flor 下熟成，淡色、乾、清爽，要冰喝、開瓶後快喝。'],
+  ['Amontillado', '先在 flor 下熟成，之後氧化，琥珀色、堅果味。'],
+  ['Oloroso', '直接氧化熟成，深棕色、堅果、太妃糖。'],
+  ['甜 Sherry', '乾型 Sherry 加甜（例如 Pedro Ximénez）。'],
+  ['Port', '葡萄牙 Douro，發酵中途加烈→保留殘糖，甜、高酒精。'],
+  ['Port 風格', 'Ruby：短桶陳、紅色果香；Reserve、LBV 品質較高；Vintage：只在好年份、短桶陳後裝瓶，瓶中長期陳年、會有沉澱要醒酒；Tawny：長時間桶中氧化熟成，堅果、焦糖。']]],
+ ['9. 酒標用語', [
+  ['歐盟分級', 'PDO（法國 AOC／AOP、義大利 DOC／DOCG、西班牙 DO／DOCa）規定最嚴；PGI（法國 IGP／Vin de Pays、義大利 IGT）較寬；最下面是無產區標示的酒。'],
+  ['法國', 'Grand Cru 最高、Premier Cru 次之（Burgundy）；Cru Classé（Bordeaux 分級酒莊）；Château、Domaine 是酒莊；Sur lie 是帶酒渣陳放。'],
+  ['義大利', 'Classico＝傳統核心產區；Riserva＝熟成較久；Superiore＝酒精度較高。'],
+  ['西班牙 Rioja', 'Joven 幾乎不過桶；Crianza 熟成 2 年（至少 1 年在桶）；Reserva 3 年（至少 1 年在桶）；Gran Reserva 5 年（至少 2 年在桶）。'],
+  ['德國', 'Qualitätswein、Prädikatswein。Prädikat 依採收時糖度：Kabinett→Spätlese→Auslese→Beerenauslese→Eiswein→Trockenbeerenauslese。Trocken＝乾型。'],
+  ['新世界', 'Reserve、Old Vines 等字大多沒有法規定義；以品種標示為主。']]],
+ ['10. 餐酒搭配', [
+  ['讓酒變差的食物', '甜：酒變乾、變酸、變苦，果味變少。鮮味 umami：同樣讓酒變苦、變酸、變乾。'],
+  ['讓酒變好的食物', '鹹：酒變柔順、苦味和酸度降低、酒體變飽滿。酸：酒的酸感降低、果味和甜感增加。'],
+  ['苦', '食物的苦會加重酒的苦。'],
+  ['辣', '辣會加重酒精灼熱感、苦和酸，讓酒體與甜感變少；高酒精酒配辣更糟。'],
+  ['原則', '酒要比甜點甜；酸的食物配高酸的酒；高單寧紅酒配有油脂、蛋白質的肉；鹹食配高酸或甜酒都好。']]],
+ ['11. 保存與侍酒', [
+  ['保存', '陰涼、約 10–15°C 且溫度穩定（忽冷忽熱最傷），避光、遠離震動與異味、濕度適中；軟木塞酒瓶要平放，保持塞子濕潤以免進氧氣。太熱酒會老得快、出現煮過的果味；冰箱只適合短期放。'],
+  ['侍酒溫度', '甜酒冰透 6–8°C；氣泡酒冰透 6–10°C；輕中酒體白酒、粉紅冰 7–10°C；飽滿白酒微冰 10–13°C；輕盈紅酒微冰約 13°C；中等到飽滿紅酒室溫 15–18°C。'],
+  ['醒酒', '去除沉澱（Vintage Port、老紅酒），或讓年輕酒接觸空氣。'],
+  ['開瓶後', '抽真空或灌惰性氣體，放冰箱；氣泡酒用氣泡塞。'],
+  ['常見缺陷', '軟木塞污染 TCA（霉味、濕紙板，果味消失）；氧化（顏色變褐、果味淡、像雪莉）；過熱受損（煮過的果醬味）。']]]
+];
+function viewExamNotes(app) {
+  const st = h('div', { class: 'stack', id: 'exNotes' });
+  st.append(h('div', { class: 'note info' }, '照 WSET Level 2 公開課綱分章整理，品種、產區、術語保留英文；是整理版，有疑問以課本為準。'));
+  st.append(h('div', { class: 'chips', id: 'exNoteJump' }, EX_NOTES.map(([t], i) => h('button', { type: 'button', class: 'chip', onclick: () => safe(() => document.getElementById('exn' + i).scrollIntoView({ behavior: 'smooth', block: 'start' })) }, t.replace(/^\d+\.\s*/, '')))));
+  EX_NOTES.forEach(([t, rows], i) => st.append(h('section', { class: 'sec', id: 'exn' + i }, h('h2', null, t), h('dl', { class: 'kv exkv' }, rows.map(([k, v]) => [h('dt', null, k), h('dd', null, v)])))));
+  st.append(h('button', { type: 'button', class: 'btn', onclick: () => window.scrollTo(0, 0) }, '回到最上面'));
+  app.append(st);
+}
+/*EXNOTES_END*/
+
 /*EXAM_END*/
 
 
