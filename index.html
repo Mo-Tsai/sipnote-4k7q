@@ -565,6 +565,15 @@ textarea.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;
 .exkv dt{font-size:.9rem;color:var(--wine-tx);padding-top:6px}
 .exkv dd{line-height:1.65}
 #exNoteJump .chip{min-height:44px}
+.exrl{display:flex;flex-direction:column;gap:2px}
+.exra{margin-top:8px;font-size:.85rem;color:var(--gold-ink);font-weight:500;border-bottom:1px solid var(--line);padding-bottom:2px}
+.exrr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line)}
+.exrr b{font-weight:500;min-width:9em}
+.exgs{display:flex;flex-wrap:wrap;gap:4px}
+.exg{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.85rem;border:1px solid var(--line)}
+.exg.b{background:var(--wine-soft);color:var(--wine-tx);border-color:var(--wine-bd)}
+.exg.w{background:var(--warn-soft);color:var(--warn-fg);border-color:var(--warn)}
+.exg.n{background:var(--surface2);color:var(--muted)}
 </style>
 </head>
 <body>
@@ -4468,7 +4477,8 @@ function viewExam(app, sub) {
   if (!EXR) { const v = exLoad(); if (v.last && EXAM_DATA.sets[v.last.s]) EXR = v.last; }
   if (sub === 'run') return EXQ ? viewExamRun(app) : go('/exam');
   if (sub === 'result') return EXR ? viewExamResult(app) : go('/exam');
-  app.append(h('div', { class: 'subtabs', role: 'tablist' }, [['notes', '課綱重點'], ['', '模考題']].map(([k, l]) => h('button', { type: 'button', role: 'tab', class: (sub || '') === k ? 'on' : '', onclick: () => go(k ? '/exam/' + k : '/exam') }, l))));
+  app.append(h('div', { class: 'subtabs', role: 'tablist' }, [['notes', '課綱重點'], ['regions', '產區品種'], ['', '模考題']].map(([k, l]) => h('button', { type: 'button', role: 'tab', class: (sub || '') === k ? 'on' : '', onclick: () => go(k ? '/exam/' + k : '/exam') }, l))));
+  if (sub === 'regions') { app.append(h('div', { class: 'refhd' }, art('grapes', 44), h('div', { class: 'tx' }, h('b', null, '產區品種'), h('span', { class: 'small muted' }, '每個 L2 產區種什麼葡萄，依國家分類')))); return viewExamRegions(app); }
   if (sub === 'notes') { app.append(h('div', { class: 'refhd' }, art('cork', 44), h('div', { class: 'tx' }, h('b', null, '課綱重點'), h('span', { class: 'small muted' }, 'WSET Level 2 逐章重點，考前掃一遍')))); return viewExamNotes(app); }
   app.append(h('div', { class: 'refhd' }, art('seal', 44), h('div', { class: 'tx' }, h('b', null, '模考'), h('span', { class: 'small muted' }, 'WSET Level 2：50 題單選、60 分鐘、閉卷'))));
   const st = h('div', { class: 'stack', id: 'exHome' });
@@ -4682,6 +4692,36 @@ function viewExamNotes(app) {
   app.append(st);
 }
 /*EXNOTES_END*/
+
+/*EXREG_START*/
+/* 第十三輪：產區品種對照（依 WSET L2 官方規格書 2019 年版列的產區 GI 與品種，反查成「產區→品種」） */
+const EX_REG = [["法國", [["Bordeaux", "Bordeaux", [["Merlot", 0], ["Cabernet Sauvignon", 0], ["Sauvignon Blanc", 1], ["Sémillon", 1]]], ["Bordeaux", "Saint-Émilion", [["Merlot", 0]]], ["Bordeaux", "Pomerol", [["Merlot", 0]]], ["Bordeaux", "Médoc", [["Cabernet Sauvignon", 0]]], ["Bordeaux", "Haut-Médoc", [["Cabernet Sauvignon", 0]]], ["Bordeaux", "Pauillac", [["Cabernet Sauvignon", 0]]], ["Bordeaux", "Margaux", [["Cabernet Sauvignon", 0]]], ["Bordeaux", "Graves", [["Cabernet Sauvignon", 0], ["Sauvignon Blanc", 1]]], ["Bordeaux", "Pessac-Léognan", [["Cabernet Sauvignon", 0], ["Sauvignon Blanc", 1]]], ["Bordeaux", "Sauternes", [["Sémillon", 1]]], ["Burgundy", "Bourgogne/Burgundy", [["Pinot Noir", 0], ["Chardonnay", 1]]], ["Burgundy", "Gevrey-Chambertin", [["Pinot Noir", 0]]], ["Burgundy", "Nuits-Saint-Georges", [["Pinot Noir", 0]]], ["Burgundy", "Beaune", [["Pinot Noir", 0]]], ["Burgundy", "Pommard", [["Pinot Noir", 0]]], ["Burgundy", "Chablis", [["Chardonnay", 1]]], ["Burgundy", "Puligny-Montrachet", [["Chardonnay", 1]]], ["Burgundy", "Meursault", [["Chardonnay", 1]]], ["Burgundy", "Mâcon", [["Chardonnay", 1]]], ["Burgundy", "Pouilly-Fuissé", [["Chardonnay", 1]]], ["Beaujolais", "Beaujolais", [["Gamay", 0]]], ["Beaujolais", "Beaujolais Villages", [["Gamay", 0]]], ["Beaujolais", "Fleurie", [["Gamay", 0]]], ["Rhône 北", "Crozes-Hermitage", [["Syrah/Shiraz", 0]]], ["Rhône 北", "Hermitage", [["Syrah/Shiraz", 0]]], ["Rhône 北", "Côte Rôtie", [["Syrah/Shiraz", 0]]], ["Rhône 北", "Condrieu", [["Viognier", 1]]], ["Rhône 南", "Côtes du Rhône", [["Grenache/Garnacha", 0]]], ["Rhône 南", "Côtes du Rhône Villages", [["Grenache/Garnacha", 0]]], ["Rhône 南", "Châteauneuf-du-Pape", [["Grenache/Garnacha", 0]]], ["Loire", "Sancerre", [["Sauvignon Blanc", 1]]], ["Loire", "Pouilly-Fumé", [["Sauvignon Blanc", 1]]], ["Loire", "Touraine", [["Sauvignon Blanc", 1]]], ["Loire", "Vouvray", [["Chenin Blanc", 1]]], ["Alsace", "Alsace", [["Riesling", 1], ["Pinot Grigio/Gris", 1], ["Gewurztraminer", 1]]], ["South of France", "South of France (PGI)", [["Merlot", 0], ["Cabernet Sauvignon", 0], ["Syrah/Shiraz", 0], ["Chardonnay", 1], ["Sauvignon Blanc", 1]]], ["South of France", "Minervois", [["Grenache/Garnacha", 0]]], ["Champagne", "Champagne", [["Chardonnay", 1], ["Pinot Noir", 0], ["Meunier", 0], ["傳統法氣泡", 2]]]]], ["義大利", [["", "Veneto (IGT)", [["Pinot Grigio/Gris", 1]]], ["", "Delle Venezie", [["Pinot Grigio/Gris", 1]]], ["", "Friuli-Venezia Giulia", [["Pinot Grigio/Gris", 1]]], ["", "Barolo", [["Nebbiolo", 0]]], ["", "Barbaresco", [["Nebbiolo", 0]]], ["", "Barbera d'Asti", [["Barbera", 0]]], ["", "Chianti", [["Sangiovese", 0]]], ["", "Chianti Classico", [["Sangiovese", 0]]], ["", "Brunello di Montalcino", [["Sangiovese", 0]]], ["", "Valpolicella", [["Corvina", 0]]], ["", "Valpolicella Classico", [["Corvina", 0]]], ["", "Amarone", [["Corvina", 0]]], ["", "Recioto della Valpolicella", [["Corvina", 0]]], ["", "Montepulciano d'Abruzzo", [["Montepulciano", 0]]], ["", "Puglia", [["Zinfandel/Primitivo", 0]]], ["", "Verdicchio dei Castelli di Jesi", [["Verdicchio", 1]]], ["", "Gavi", [["Cortese", 1]]], ["", "Soave", [["Garganega", 1]]], ["", "Soave Classico", [["Garganega", 1]]], ["", "Fiano di Avellino", [["Fiano", 1]]], ["", "Prosecco", [["Glera", 1], ["槽中法氣泡", 2]]], ["", "Asti", [["Moscato (Muscat)", 1], ["甜、低酒精氣泡", 2]]]]], ["西班牙", [["", "Rioja", [["Grenache/Garnacha", 0], ["Tempranillo", 0]]], ["", "Navarra", [["Grenache/Garnacha", 0]]], ["", "Priorat", [["Grenache/Garnacha", 0]]], ["", "Ribera del Duero", [["Tempranillo", 0]]], ["", "Catalunya", [["Tempranillo", 0]]], ["", "Rías Baixas", [["Albariño", 1]]], ["", "Cava", [["傳統法氣泡", 2]]], ["", "Sherry（Jerez）", [["Palomino", 1], ["Pedro Ximénez", 1], ["發酵後加烈", 2]]]]], ["德國", [["", "Mosel", [["Riesling", 1]]], ["", "Rheingau", [["Riesling", 1]]], ["", "Pfalz", [["Riesling", 1]]]]], ["匈牙利", [["", "Tokaj", [["Furmint", 1]]]]], ["葡萄牙", [["", "Port（Douro）", [["發酵中途加烈的甜酒", 2]]]]], ["美國", [["", "California", [["Merlot", 0], ["Cabernet Sauvignon", 0], ["Chardonnay", 1], ["Zinfandel/Primitivo", 0]]], ["", "Napa Valley", [["Merlot", 0], ["Cabernet Sauvignon", 0], ["Chardonnay", 1], ["Sauvignon Blanc", 1]]], ["", "Sonoma", [["Merlot", 0], ["Cabernet Sauvignon", 0], ["Pinot Noir", 0], ["Chardonnay", 1]]], ["", "Carneros", [["Pinot Noir", 0], ["Chardonnay", 1]]], ["", "Santa Barbara County", [["Pinot Noir", 0], ["Chardonnay", 1]]], ["", "Oregon", [["Pinot Noir", 0], ["Chardonnay", 1]]]]], ["智利", [["", "Central Valley", [["Merlot", 0], ["Cabernet Sauvignon", 0], ["Chardonnay", 1], ["Sauvignon Blanc", 1], ["Carmenère", 0]]], ["", "Maipo Valley", [["Cabernet Sauvignon", 0]]], ["", "Colchagua Valley", [["Cabernet Sauvignon", 0]]], ["", "Casablanca Valley", [["Pinot Noir", 0], ["Chardonnay", 1], ["Sauvignon Blanc", 1]]]]], ["阿根廷", [["", "Mendoza", [["Malbec", 0]]]]], ["南非", [["", "Stellenbosch", [["Merlot", 0], ["Cabernet Sauvignon", 0]]], ["", "Walker Bay", [["Pinot Noir", 0], ["Chardonnay", 1]]], ["", "Western Cape", [["Chardonnay", 1], ["Pinotage", 0]]], ["", "Elgin", [["Sauvignon Blanc", 1]]], ["", "Constantia", [["Sauvignon Blanc", 1]]], ["", "South Africa（全國）", [["Chenin Blanc", 1]]]]], ["澳洲", [["", "Margaret River", [["Merlot", 0], ["Cabernet Sauvignon", 0], ["Chardonnay", 1], ["Sauvignon Blanc", 1]]], ["", "Coonawarra", [["Cabernet Sauvignon", 0]]], ["", "South Eastern Australia", [["Syrah/Shiraz", 0], ["Chardonnay", 1]]], ["", "Barossa Valley", [["Syrah/Shiraz", 0], ["Grenache/Garnacha", 0], ["Sémillon", 1]]], ["", "Hunter Valley", [["Syrah/Shiraz", 0], ["Sémillon", 1]]], ["", "Yarra Valley", [["Pinot Noir", 0], ["Chardonnay", 1]]], ["", "Mornington Peninsula", [["Pinot Noir", 0]]], ["", "Adelaide Hills", [["Chardonnay", 1], ["Sauvignon Blanc", 1]]], ["", "Clare Valley", [["Riesling", 1]]], ["", "Eden Valley", [["Riesling", 1]]], ["", "McLaren Vale", [["Grenache/Garnacha", 0]]]]], ["紐西蘭", [["", "Hawke's Bay", [["Merlot", 0], ["Cabernet Sauvignon", 0], ["Chardonnay", 1]]], ["", "Martinborough", [["Pinot Noir", 0]]], ["", "Marlborough", [["Pinot Noir", 0], ["Chardonnay", 1], ["Sauvignon Blanc", 1]]], ["", "Central Otago", [["Pinot Noir", 0]]]]]];
+function viewExamRegions(app) {
+  const st = h('div', { class: 'stack', id: 'exReg' });
+  const q = h('input', { type: 'search', placeholder: '搜尋產區或品種，例如 Hawke 或 Merlot', 'aria-label': '搜尋產區或品種' });
+  const lg = h('div', { class: 'small muted' }, h('span', { class: 'exg b' }, '紅'), ' 黑葡萄　', h('span', { class: 'exg w' }, '白'), ' 白葡萄　', h('span', { class: 'exg n' }, '註'), ' 酒款類型');
+  const box = h('div', { class: 'stack', style: 'gap:12px' });
+  const jump = h('div', { class: 'chips' }, EX_REG.map(([c], i) => h('button', { type: 'button', class: 'chip', onclick: () => safe(() => document.getElementById('exr' + i).scrollIntoView({ behavior: 'smooth', block: 'start' })) }, c)));
+  const draw = () => {
+    box.innerHTML = ''; const s = q.value.trim().toLowerCase();
+    EX_REG.forEach(([c, rows], i) => {
+      const hit = rows.filter(([a, r, gs]) => !s || [c, a, r].concat(gs.map(g => g[0])).join(' ').toLowerCase().includes(s));
+      if (!hit.length) return;
+      let lastA = null;
+      const list = h('div', { class: 'exrl' });
+      hit.forEach(([a, r, gs]) => {
+        if (a && a !== lastA) { list.append(h('div', { class: 'exra' }, a)); lastA = a; }
+        list.append(h('div', { class: 'exrr' }, h('b', null, r), h('div', { class: 'exgs' }, gs.map(([g, t]) => h('span', { class: 'exg ' + ['b', 'w', 'n'][t] }, g)))));
+      });
+      box.append(h('section', { class: 'sec', id: 'exr' + i }, h('h2', null, c + '（' + hit.length + '）'), list));
+    });
+    if (!box.children.length) box.append(h('div', { class: 'note' }, '找不到，換個拼法試試。'));
+  };
+  q.addEventListener('input', draw);
+  st.append(h('div', { class: 'note info' }, '照 WSET L2 官方規格書列出的產區與品種整理，只列 L2 會考的組合；同一產區種的其他品種不一定列出。'), q, lg, jump, box);
+  app.append(st); draw();
+}
+/*EXREG_END*/
 
 /*EXAM_END*/
 
